@@ -2,7 +2,7 @@
 
 A C++20 runtime for testing how camera perception behaves when frames arrive faster than inference can finish. It decodes a local traffic clip with FFmpeg, runs NanoDet with ONNX Runtime, and compares three policies on the same replay schedule.
 
-[Quickstart](#quickstart) · [Mac CPU benchmark](docs/benchmarks/mac-cpu.md) · [Colab CPU vs. CUDA](docs/benchmarks/colab-t4.md) · [Architecture](PROJECT_DETAILS.md#architecture) · [Project plan](PROJECT_PLAN.md)
+[Interactive replay](https://deadline-aware-perception-replay.vercel.app/) · [Quickstart](#quickstart) · [Mac CPU benchmark](docs/benchmarks/mac-cpu.md) · [Colab CPU vs. CUDA](docs/benchmarks/colab-t4.md) · [Architecture](PROJECT_DETAILS.md#architecture) · [Project plan](PROJECT_PLAN.md)
 
 | Scheduler | Behavior under load |
 | --- | --- |
@@ -10,11 +10,11 @@ A C++20 runtime for testing how camera perception behaves when frames arrive fas
 | Latest-frame-first | Favors the newest buffered frame and drops older frames it supersedes. |
 | Deadline-aware | Uses a calibrated service estimate to skip frames unlikely to finish on time. |
 
-## See the overload demo
+## Replay the overload
 
 [![FIFO and deadline-aware replay panels show queue depth and on-time, late, dropped, and source-missed frames.](docs/demo/overload-poster.png)](docs/demo/fifo-vs-deadline.mp4)
 
-[Watch the 17-second demo](docs/demo/fifo-vs-deadline.mp4). It plays two measured Mac runs against a shared, slowed clock. Both offer 84 traffic frames at 92 FPS with a 70 ms deadline and four waiting slots.
+[Open the interactive replay](https://deadline-aware-perception-replay.vercel.app/) to play, scrub, and inspect individual frames. The [17-second video](docs/demo/fifo-vs-deadline.mp4) shows the same two measured Mac runs against a shared, slowed clock. Both offer 84 traffic frames at 92 FPS with a 70 ms deadline and four waiting slots.
 
 ## What changes under load
 

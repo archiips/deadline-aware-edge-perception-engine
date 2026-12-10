@@ -4,15 +4,15 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Perception Replay · Deadline-Aware Edge Perception</title>
-  <link rel="stylesheet" href="replay.css?v=2">
+  <link rel="stylesheet" href="replay.css?v=4">
   <script type="module" src="replay.js?v=2"></script>
 </head>
 <body>
   <header class="top"><a href="./">Perception Replay</a><a href="https://github.com/archiips/deadline-aware-edge-perception-engine/blob/main/docs/benchmarks/mac-cpu.md">Benchmark report</a></header>
   <main>
     <div class="intro">
-      <h1>What gets through when frames pile up?</h1>
-      <p>Two scheduler runs, one traffic clip. Follow each frame from its scheduled arrival to a result or a drop.</p>
+      <h1>Can the frame still make its deadline?</h1>
+      <p>Replay the same traffic frames under FIFO and deadline-aware scheduling. Follow the queue, then inspect the timing behind each outcome.</p>
     </div>
     <section class="workbench" aria-label="Scheduler replay">
       <div class="camera">

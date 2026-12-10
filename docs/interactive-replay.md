@@ -23,3 +23,9 @@ Desktop Chrome played both traces to their reconciled outcomes, scrubbed back to
 ## Reference-inspired theme
 
 Use a limestone canvas, ivory panels, near-black controls, sage and clay accents. Use rounded sans-serif typography and restrained borders. Keep the footage and scheduler results alongside one another, followed by the player and a row of frame shortcuts. The shortcuts borrow the compact tile rhythm of the reference and jump to real frames on the timeline. Preserve the recorded comparison, accessible frame picker, and narrow-screen layout. Review the theme in the local preview before deploying.
+
+## Public release direction
+
+Use a dark instrument-panel layout with the traffic footage as the focus. Keep the heading direct, use system sans-serif for labels, and reserve tabular monospace for timing readouts. Amber identifies FIFO and mint identifies deadline-aware throughout. Preserve all playback and inspection controls. On narrow screens, present the footage and control strip before the results. Verify the published assets and a recorded frame in the browser, then link the live page from the README.
+
+The [public replay](https://deadline-aware-perception-replay.vercel.app/) is hosted on Vercel from the five static files in `demo/replay/`. Public playback reproduced both archived totals. The 375 px layout check verified that frame outcomes and timing fields were readable without horizontal overflow.

@@ -77,3 +77,55 @@ footer { padding: 0 0 18px; }
   .frame-strip { grid-template-columns: repeat(4, 1fr); }
   .camera { padding: 8px; }
 }
+
+/* Public replay theme. Color identifies the two lanes throughout the session. */
+:root {
+  color-scheme: dark;
+  --ink: #eaf0f5;
+  --muted: #a4b2c0;
+  --paper: #111820;
+  --surface: #1a2530;
+  --line: #354654;
+  --fifo: #ffba7a;
+  --deadline: #79dbba;
+  --radius: 11px;
+  --readout: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+body { font-family: system-ui, -apple-system, sans-serif; }
+.top { padding-block: 15px 0; font-weight: 650; }
+.top a:last-child { background: transparent; border: 1px solid var(--line); border-radius: 6px; text-decoration: none; }
+.intro { background: transparent; padding: 9px 0 6px; margin-block: 18px 13px; }
+h1 { font-size: clamp(1.95rem, 4.1vw, 3.35rem); line-height: 1.08; letter-spacing: -.045em; font-weight: 650; }
+.intro p { max-width: 71ch; margin-top: 7px; }
+.workbench { gap: 8px; }
+.camera, .lane, .transport, .inspector { border: 1px solid var(--line); }
+.footage { border-radius: 6px; }
+.camera-note output, .queued, .counts dd, .scrub output, .record dd { font-family: var(--readout); }
+.queue i, .completion-bar { background: #3a4854; }
+.counts dd { font-weight: 650; letter-spacing: -.05em; }
+.lane { border-left: 3px solid var(--lane); }
+button, select { background: #222f3a; border-color: #405463; border-radius: 6px; }
+#play { color: #102820; background: #90e1c4; font-weight: 700; }
+.frame-strip button { border: 1px solid var(--line); background: #18222c; border-radius: 7px; font-weight: 550; }
+.frame-strip button[aria-current="true"] { color: #102820; background: #90e1c4; border-color: #90e1c4; }
+.record { background: #2c2930; border-left: 2px solid var(--fifo); border-radius: 7px; }
+.record + .record { background: #203332; border-left-color: var(--deadline); }
+#error { color: #ffddd0; background: #492827; }
+@media (max-width: 760px) {
+  .intro { padding: 0 0 3px; }
+  .camera { order: 1; }
+  .transport { order: 2; }
+  .scheduler-view { order: 3; }
+}
+
+.record { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; }
+.record strong { float: none; text-align: right; }
+.record dl { grid-column: 1 / -1; }
+@media (max-width: 480px) {
+  .transport { grid-template-columns: 1fr auto; }
+  .transport .speed { grid-column: 2; grid-row: 1; }
+  .transport #play { grid-column: 1; grid-row: 1; justify-self: start; }
+  .transport .scrub { grid-column: 1 / -1; grid-row: 2; }
+  .record { grid-template-columns: 1fr; }
+  .record strong { text-align: left; font-size: .86rem; color: var(--muted); }
+}
