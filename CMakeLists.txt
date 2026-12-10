@@ -53,6 +53,12 @@ if(BUILD_TESTING)
         "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tests/compare_backends_test.py")
     add_test(NAME cli_usage COMMAND edge_perception --help)
     if(EXISTS "${SAMPLE_MODEL}" AND EXISTS "${SAMPLE_VIDEO}")
+        if(SAMPLE_MODEL STREQUAL "${CMAKE_SOURCE_DIR}/.local/assets/nanodet.onnx")
+            add_test(NAME local_video_workflow COMMAND "${Python3_EXECUTABLE}"
+                "${CMAKE_SOURCE_DIR}/tests/local_workflow.py" "${CMAKE_SOURCE_DIR}/run_perception.py"
+                "$<TARGET_FILE:edge_perception>" "${SAMPLE_VIDEO}")
+            set_tests_properties(local_video_workflow PROPERTIES TIMEOUT 25 RUN_SERIAL TRUE)
+        endif()
         add_test(NAME backend_selection COMMAND "${Python3_EXECUTABLE}"
             "${CMAKE_SOURCE_DIR}/tests/backend.py" "$<TARGET_FILE:edge_perception>" "${SAMPLE_MODEL}" "${SAMPLE_VIDEO}")
         foreach(policy fifo latest deadline)

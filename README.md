@@ -1,6 +1,6 @@
 # Deadline-Aware Edge Perception Engine
 
-A C++20 runtime for testing how camera perception behaves when frames arrive faster than inference can finish. It decodes a local traffic clip with FFmpeg, runs NanoDet with ONNX Runtime, and compares three policies on the same replay schedule.
+A C++20 runtime for testing how camera perception behaves when frames arrive faster than inference can finish. Give it a local video, a target frame rate, and a deadline to see how three scheduling policies behave on your machine. It decodes with FFmpeg and runs the built-in NanoDet detector with ONNX Runtime.
 
 [Interactive replay](https://deadline-aware-perception-replay.vercel.app/) · [Quickstart](#quickstart) · [Mac CPU benchmark](docs/benchmarks/mac-cpu.md) · [Colab CPU vs. CUDA](docs/benchmarks/colab-t4.md) · [Architecture](PROJECT_DETAILS.md#architecture) · [Project plan](PROJECT_PLAN.md)
 
@@ -23,6 +23,19 @@ A C++20 runtime for testing how camera perception behaves when frames arrive fas
 **On-time results per second** counts frames completed by their deadline over the scheduled offering window. Every frame is also accounted for as on time, late, dropped by the scheduler, or missed by the source. The [Mac CPU report](docs/benchmarks/mac-cpu.md) includes the burst and recovery trace, deadline and queue sensitivity, test conditions, and raw capture.
 
 ## Quickstart
+
+On Apple Silicon, install the build prerequisites if needed with `brew install cmake ffmpeg`. Use Python 3.11 or newer. From the repository root:
+
+```sh
+bash scripts/setup-local.sh
+python3 run_perception.py "/path/to/your video.mp4" --fps 30 --deadline-ms 70
+```
+
+The first run downloads and verifies the built-in NanoDet weights. Open the printed report URL in your browser. The report and three raw traces are saved to a new directory under `build/reports/`. By default the command evaluates up to 300 frames per policy. Use `--frames`, `--capacity`, or `--output` to change the limit, waiting slots, or destination. Every policy runs once. The input video stays on your machine.
+
+See the [local video plan](docs/local-video-plan.md) for supported scope and upcoming phases.
+
+### Run one policy directly
 
 Follow the [Apple Silicon setup](docs/setup.md) to build the CLI and verify the pinned model, video and runtime downloads. Then run a 60-frame paced replay:
 
