@@ -11,6 +11,7 @@
 #include <stdexcept>
 #include <string>
 #include <string_view>
+#include <sys/resource.h>
 
 namespace {
 using namespace edge;
@@ -71,24 +72,66 @@ void write_trace(const ReplayResult& result) {
         std::cout << '\n';
     }
     std::cout.flush();
+    rusage usage{};
+    if (getrusage(RUSAGE_SELF, &usage) != 0) {
+        throw std::runtime_error("Cannot read peak process RSS");
+    }
+#ifdef __APPLE__
+    const auto rss_bytes = usage.ru_maxrss;
+#else
+    const auto rss_bytes = usage.ru_maxrss * 1024LL;
+#endif
     std::cerr << "frames=" << result.records.size() << " queue_peak=" << result.queue_peak
-              << " slot_peak=" << result.slot_peak << '\n';
+              << " slot_peak=" << result.slot_peak << " peak_rss_bytes=" << rss_bytes << '\n';
 }
 }
 
 int run_paced(std::span<char*> arguments) {
-    if (arguments.size() < 5 || arguments.size() > 8) {
-        throw std::invalid_argument("Expected POLICY MODEL VIDEO FPS MAX_FRAMES [CAPACITY [DEADLINE_MS [ESTIMATE_MS]]]");
+    if (arguments.size() < 5 || arguments.size() > 14) {
+        throw std::invalid_argument("Expected POLICY MODEL VIDEO FPS MAX_FRAMES [CAPACITY [DEADLINE_MS [ESTIMATE_MS]]] [--warmup N] [--burst START COUNT FPS]");
     }
     const auto policy = policy_for(arguments[0]);
     const auto fps = parse(arguments[3], "FPS", 1, 1000);
     const auto limit = parse(arguments[4], "MAX_FRAMES", 1, 100'000);
-    const auto capacity = arguments.size() > 5 ? parse(arguments[5], "CAPACITY", 1, 1024) : 4;
-    const auto budget = arguments.size() > 6 ? parse(arguments[6], "DEADLINE_MS", 1, 60'000) : 100;
-    const auto estimate = arguments.size() > 7 ? parse(arguments[7], "ESTIMATE_MS", 0, 60'000) : 25;
+    std::size_t index = 5;
+    const auto next_or_default = [&](const char* name, unsigned minimum, unsigned maximum, unsigned fallback) {
+        if (index < arguments.size() && !std::string_view(arguments[index]).starts_with("--")) {
+            return parse(arguments[index++], name, minimum, maximum);
+        }
+        return fallback;
+    };
+    const auto capacity = next_or_default("CAPACITY", 1, 1024, 4);
+    const auto budget = next_or_default("DEADLINE_MS", 1, 60'000, 100);
+    const auto estimate = next_or_default("ESTIMATE_MS", 0, 60'000, 25);
+    std::optional<unsigned> warmup;
+    std::optional<Burst> burst;
+    while (index < arguments.size()) {
+        const std::string_view option = arguments[index++];
+        const auto remaining = arguments.size() - index;
+        if (option == "--warmup" && remaining >= 1 && !warmup) {
+            warmup = parse(arguments[index++], "WARMUP", 0, 1000);
+        } else if (option == "--burst" && remaining >= 3 && !burst) {
+            burst = Burst{parse(arguments[index], "BURST_START", 1, limit),
+                          parse(arguments[index + 1], "BURST_COUNT", 1, limit),
+                          parse(arguments[index + 2], "BURST_FPS", 1, 1000)};
+            index += 3;
+        } else {
+            throw std::invalid_argument("Invalid or repeated paced option: " + std::string(option));
+        }
+    }
 
     VideoReader reader(arguments[2]);
     NanoDet detector(arguments[1]);
+    if (warmup.value_or(0) > 0) {
+        VideoReader warmup_reader(arguments[2]);
+        for (unsigned frame = 0; frame < *warmup; ++frame) {
+            const auto* decoded = warmup_reader.next();
+            if (!decoded) {
+                throw std::runtime_error("Video ended before all warm-up frames were decoded");
+            }
+            detector.detect(*decoded);
+        }
+    }
     std::vector<std::unique_ptr<AVFrame, decltype(&free_frame)>> slots;
     const auto slots_needed = Scheduler::slot_count(capacity);
     slots.reserve(slots_needed);
@@ -113,7 +156,7 @@ int run_paced(std::span<char*> arguments) {
         [&](std::size_t slot) { return detector.detect(*slots[slot]).size(); },
         [&](std::size_t slot) { av_frame_unref(slots[slot].get()); },
     };
-    const auto result = run_replay({{policy, capacity, budget * 1ms, estimate * 1ms}, limit, fps}, callbacks);
+    const auto result = run_replay({{policy, capacity, budget * 1ms, estimate * 1ms}, limit, fps, burst}, callbacks);
     write_trace(result);
     if (result.error) {
         std::rethrow_exception(result.error);

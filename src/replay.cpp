@@ -1,7 +1,6 @@
 #include "replay.hpp"
 
 #include <condition_variable>
-#include <cstdint>
 #include <mutex>
 #include <stdexcept>
 #include <thread>
@@ -11,6 +10,11 @@ namespace edge {
 ReplayResult run_replay(ReplayConfig config, const ReplayCallbacks& callbacks, std::stop_token stop) {
     if (config.fps == 0 || config.fps > 1000) {
         throw std::invalid_argument("Replay FPS must be in [1,1000]");
+    }
+    if (config.burst && (config.burst->fps == 0 || config.burst->fps > 1000 ||
+                         config.burst->start == 0 || config.burst->start >= config.max_frames ||
+                         config.burst->count == 0 || config.burst->count >= config.max_frames - config.burst->start)) {
+        throw std::invalid_argument("Burst must leave a pre-burst and recovery interval within the frame limit");
     }
     Scheduler scheduler(config.scheduling, config.max_frames, callbacks.release);
     std::mutex mutex;
@@ -63,13 +67,11 @@ ReplayResult run_replay(ReplayConfig config, const ReplayCallbacks& callbacks, s
         }
     });
 
-    const auto offset = [fps = config.fps](std::size_t id) {
-        return std::chrono::nanoseconds(1'000'000'000LL * static_cast<std::int64_t>(id) / fps);
-    };
-    const auto first_release = Clock::now() + offset(1);
+    const ArrivalSchedule schedule{config.fps, config.burst};
+    const auto first_release = Clock::now() + schedule.offset(1);
     for (std::size_t id = 0; id < config.max_frames; ++id) {
-        const auto release = first_release + offset(id);
-        const auto next_release = first_release + offset(id + 1);
+        const auto release = first_release + schedule.offset(id);
+        const auto next_release = first_release + schedule.offset(id + 1);
         std::unique_lock lock(mutex);
         if (stopping) {
             break;

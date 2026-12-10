@@ -1,5 +1,6 @@
 #pragma once
 
+#include "arrival_schedule.hpp"
 #include "scheduler.hpp"
 
 #include <exception>
@@ -10,6 +11,7 @@ struct ReplayConfig {
     SchedulingConfig scheduling;
     std::size_t max_frames;
     unsigned fps;
+    std::optional<Burst> burst = std::nullopt;
 };
 
 struct ReplayResult {

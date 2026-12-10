@@ -15,7 +15,7 @@ using Clock = std::chrono::steady_clock;
 void usage(std::ostream& out) {
     out << "Usage: edge_perception MODEL.onnx VIDEO [MAX_FRAMES]\n"
         << "       edge_perception --paced POLICY MODEL.onnx VIDEO FPS MAX_FRAMES"
-        << " [CAPACITY [DEADLINE_MS [ESTIMATE_MS]]]\n";
+        << " [CAPACITY [DEADLINE_MS [ESTIMATE_MS]]] [--warmup N] [--burst START COUNT FPS]\n";
 }
 
 std::size_t frame_limit(std::string_view value) {
