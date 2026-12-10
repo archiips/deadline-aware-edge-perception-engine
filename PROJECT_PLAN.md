@@ -38,11 +38,13 @@ The release is complete when a reviewer can run a recorded workload, reproduce t
 
 ## Phase 4 · Colab CUDA
 
-- [ ] Add CUDA provider selection to the native executable and validate actual provider placement and output parity against same-session FP32 CPU results.
-- [ ] Package a repeatable launch via the Colab CLI or notebook. Use Colab MCP for interactive debugging if supported. Export raw results and environment manifests before ending the runtime.
-- [ ] Run paired CPU and CUDA experiments on the same Colab host. Report Mac measurements separately. Pursue overlap, alternate precision or batching only when a profile or explicit experiment warrants it.
+- [x] Add CUDA provider selection to the native executable and validate actual provider placement and output parity against same-session FP32 CPU results.
+- [x] Package a repeatable launch via the Colab CLI or notebook. Use Colab MCP for interactive debugging if supported. Export raw results and environment manifests before ending the runtime.
+- [x] Run paired CPU and CUDA experiments on the same Colab host. Report Mac measurements separately. Pursue overlap, alternate precision or batching only when a profile or explicit experiment warrants it.
 
 **Exit evidence.** A fresh Colab runtime can rebuild and run paired trials. Saved records identify the driver, GPU, runtime, provider placement, input hashes and trial settings.
+
+**Benchmark result (December 10, 2026).** The same Colab T4 VM ran three serial pairs and 36 paced trials. GPU placement and output parity were verified before timing. See the [paired results and capture](docs/benchmarks/colab-t4.md).
 
 ## Phase 5 · Release and portfolio
 

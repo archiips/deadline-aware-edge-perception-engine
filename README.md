@@ -2,7 +2,7 @@
 
 A C++20 runtime for testing how camera perception behaves when frames arrive faster than inference can finish. It decodes a local traffic clip with FFmpeg, runs NanoDet with ONNX Runtime, and compares three policies on the same replay schedule.
 
-[Quickstart](#quickstart) · [Mac CPU benchmark](docs/benchmarks/mac-cpu.md) · [Architecture](PROJECT_DETAILS.md#architecture) · [Project plan](PROJECT_PLAN.md)
+[Quickstart](#quickstart) · [Mac CPU benchmark](docs/benchmarks/mac-cpu.md) · [Colab CPU vs. CUDA](docs/benchmarks/colab-t4.md) · [Architecture](PROJECT_DETAILS.md#architecture) · [Project plan](PROJECT_PLAN.md)
 
 | Scheduler | Behavior under load |
 | --- | --- |
@@ -41,4 +41,4 @@ python3 benchmarks/benchmark.py run \
 
 Choose a new output directory for each capture. The runner calibrates the arrival rates on the current host, rotates execution order, and validates each trial against the offered schedule. To regenerate the metrics from existing raw traces, run `python3 benchmarks/benchmark.py reduce build/benchmark-run`.
 
-The current release covers CPU replay and scheduler benchmarking on a Mac. Colab CUDA and a paired CPU/GPU comparison are the next milestone. The project measures observed soft deadlines on recorded workloads.
+The project also includes a [same-runtime Colab T4 comparison](docs/benchmarks/colab-t4.md). It measures observed soft deadlines on recorded workloads.

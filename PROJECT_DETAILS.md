@@ -1,6 +1,6 @@
 # Deadline-Aware Edge Perception Engine
 
-**Status** · CPU baseline, bounded scheduling and the [Mac CPU benchmark](docs/benchmarks/mac-cpu.md) are complete. See the [phased implementation plan](PROJECT_PLAN.md) and [baseline run instructions](README.md).
+**Status** · CPU replay, bounded scheduling, the [Mac CPU benchmark](docs/benchmarks/mac-cpu.md) and the [paired Colab benchmark](docs/benchmarks/colab-t4.md) are complete. See the [phased implementation plan](PROJECT_PLAN.md) and [baseline run instructions](README.md).
 
 Build a C++20 command-line runtime that replays camera frames, runs object detection and measures how many usable results it delivers before their deadlines. The audience is a systems or ML infrastructure reviewer who wants to reproduce the experiment and understand the trade-offs. The central question is whether a scheduler that estimates time remaining can deliver more timely results than FIFO or a simple freshness policy under the same load.
 
