@@ -48,8 +48,13 @@ if(BUILD_TESTING)
     add_test(NAME benchmark_reducer COMMAND "${CMAKE_COMMAND}" -E env
         "PYTHONPATH=${CMAKE_SOURCE_DIR}/benchmarks" "PYTHONDONTWRITEBYTECODE=1"
         "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tests/benchmark_test.py")
+    add_test(NAME backend_comparison_validation COMMAND "${CMAKE_COMMAND}" -E env
+        "PYTHONPATH=${CMAKE_SOURCE_DIR}/benchmarks" "PYTHONDONTWRITEBYTECODE=1"
+        "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tests/compare_backends_test.py")
     add_test(NAME cli_usage COMMAND edge_perception --help)
     if(EXISTS "${SAMPLE_MODEL}" AND EXISTS "${SAMPLE_VIDEO}")
+        add_test(NAME backend_selection COMMAND "${Python3_EXECUTABLE}"
+            "${CMAKE_SOURCE_DIR}/tests/backend.py" "$<TARGET_FILE:edge_perception>" "${SAMPLE_MODEL}" "${SAMPLE_VIDEO}")
         foreach(policy fifo latest deadline)
             add_test(NAME paced_${policy} COMMAND "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tests/paced.py"
                 "$<TARGET_FILE:edge_perception>" "${SAMPLE_MODEL}" "${SAMPLE_VIDEO}" "${policy}"

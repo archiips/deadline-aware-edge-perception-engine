@@ -3,6 +3,7 @@
 #include <algorithm>
 #include <cmath>
 #include <functional>
+#include <iostream>
 #include <stdexcept>
 
 namespace {
@@ -38,10 +39,23 @@ float overlap(const Detection& a, const Detection& b) {
 }
 }
 
-NanoDet::NanoDet(const char* model)
-    : image_(input_size * input_size * 3), input_(input_size * input_size * 3) {
+NanoDet::NanoDet(const char* model, const InferenceOptions& inference)
+    : profiling_(!inference.profile_prefix.empty()), image_(input_size * input_size * 3), input_(input_size * input_size * 3) {
     Ort::SessionOptions options;
     options.SetIntraOpNumThreads(1);
+    if (inference.backend == InferenceBackend::cuda) {
+        if (!std::ranges::any_of(Ort::GetAvailableProviders(), [](const auto& provider) {
+                return provider == "CUDAExecutionProvider";
+            })) {
+            throw std::runtime_error("CUDAExecutionProvider is unavailable in this ONNX Runtime build");
+        }
+        Ort::CUDAProviderOptions cuda;
+        cuda.Update({{"device_id", "0"}, {"use_tf32", "0"}});
+        options.AppendExecutionProvider_CUDA_V2(*cuda);
+    }
+    if (profiling_) {
+        options.EnableProfiling(inference.profile_prefix.c_str());
+    }
     session_ = Ort::Session(env_, model, options);
     if (session_.GetInputCount() != 1 || session_.GetOutputCount() != 2 * strides.size()) {
         throw std::runtime_error("Expected one NanoDet input and six outputs");
@@ -57,6 +71,14 @@ NanoDet::NanoDet(const char* model)
     for (std::size_t index = 0; index < session_.GetOutputCount(); ++index) {
         output_names_.push_back(session_.GetOutputNameAllocated(index, allocator_));
         output_name_views_.push_back(output_names_.back().get());
+    }
+}
+
+void NanoDet::finish_profiling() {
+    if (profiling_) {
+        const auto file = session_.EndProfilingAllocated(allocator_);
+        std::cerr << "ort_profile=" << file.get() << '\n';
+        profiling_ = false;
     }
 }
 

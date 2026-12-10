@@ -86,7 +86,7 @@ void write_trace(const ReplayResult& result) {
 }
 }
 
-int run_paced(std::span<char*> arguments) {
+int run_paced(std::span<char*> arguments, const InferenceOptions& inference) {
     if (arguments.size() < 5 || arguments.size() > 14) {
         throw std::invalid_argument("Expected POLICY MODEL VIDEO FPS MAX_FRAMES [CAPACITY [DEADLINE_MS [ESTIMATE_MS]]] [--warmup N] [--burst START COUNT FPS]");
     }
@@ -121,7 +121,7 @@ int run_paced(std::span<char*> arguments) {
     }
 
     VideoReader reader(arguments[2]);
-    NanoDet detector(arguments[1]);
+    NanoDet detector(arguments[1], inference);
     if (warmup.value_or(0) > 0) {
         VideoReader warmup_reader(arguments[2]);
         for (unsigned frame = 0; frame < *warmup; ++frame) {
@@ -157,6 +157,7 @@ int run_paced(std::span<char*> arguments) {
         [&](std::size_t slot) { av_frame_unref(slots[slot].get()); },
     };
     const auto result = run_replay({{policy, capacity, budget * 1ms, estimate * 1ms}, limit, fps, burst}, callbacks);
+    detector.finish_profiling();
     write_trace(result);
     if (result.error) {
         std::rethrow_exception(result.error);

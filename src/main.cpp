@@ -13,7 +13,8 @@ namespace {
 using Clock = std::chrono::steady_clock;
 
 void usage(std::ostream& out) {
-    out << "Usage: edge_perception MODEL.onnx VIDEO [MAX_FRAMES]\n"
+    out << "Options before the command: [--backend cpu|cuda] [--ort-profile PREFIX]\n"
+        << "Usage: edge_perception MODEL.onnx VIDEO [MAX_FRAMES]\n"
         << "       edge_perception --paced POLICY MODEL.onnx VIDEO FPS MAX_FRAMES"
         << " [CAPACITY [DEADLINE_MS [ESTIMATE_MS]]] [--warmup N] [--burst START COUNT FPS]\n";
 }
@@ -33,20 +34,42 @@ int main(int argc, char** argv) {
         usage(std::cout);
         return 0;
     }
-    const bool paced = argc > 1 && std::string_view(argv[1]) == "--paced";
-    if (!paced && (argc < 3 || argc > 4)) {
-        usage(std::cerr);
-        return 2;
-    }
-
     try {
         std::cout.exceptions(std::ios::badbit | std::ios::failbit);
-        if (paced) {
-            return run_paced(std::span(argv + 2, static_cast<std::size_t>(argc - 2)));
+        InferenceOptions inference;
+        bool backend_set = false;
+        int index = 1;
+        while (index < argc && std::string_view(argv[index]) != "--paced" &&
+               std::string_view(argv[index]).starts_with("--")) {
+            const std::string_view option = argv[index++];
+            if (index == argc) {
+                throw std::invalid_argument("Missing value for " + std::string(option));
+            }
+            const std::string_view value = argv[index++];
+            if (option == "--backend" && !backend_set) {
+                if (value != "cpu" && value != "cuda") {
+                    throw std::invalid_argument("BACKEND must be cpu or cuda");
+                }
+                inference.backend = value == "cuda" ? InferenceBackend::cuda : InferenceBackend::cpu;
+                backend_set = true;
+            } else if (option == "--ort-profile" && inference.profile_prefix.empty() && !value.empty()) {
+                inference.profile_prefix = value;
+            } else {
+                throw std::invalid_argument("Invalid or repeated option: " + std::string(option));
+            }
         }
-        const auto limit = argc == 4 ? frame_limit(argv[3]) : std::numeric_limits<std::size_t>::max();
-        VideoReader reader(argv[2]);
-        NanoDet detector(argv[1]);
+        if (index < argc && std::string_view(argv[index]) == "--paced") {
+            ++index;
+            return run_paced(std::span(argv + index, static_cast<std::size_t>(argc - index)), inference);
+        }
+        const auto remaining = argc - index;
+        if (remaining < 2 || remaining > 3) {
+            usage(std::cerr);
+            return 2;
+        }
+        const auto limit = remaining == 3 ? frame_limit(argv[index + 2]) : std::numeric_limits<std::size_t>::max();
+        VideoReader reader(argv[index + 1]);
+        NanoDet detector(argv[index], inference);
         std::cout << "type,frame_id,decode_ms,processing_ms,total_ms,class_id,confidence,x1,y1,x2,y2\n";
         std::size_t id = 0;
         while (id < limit) {
@@ -72,6 +95,7 @@ int main(int argc, char** argv) {
         if (id == 0) {
             throw std::runtime_error("Video contained no decodable frames");
         }
+        detector.finish_profiling();
         std::cout.flush();
     } catch (const std::exception& error) {
         std::cerr << "edge_perception: " << error.what() << '\n';

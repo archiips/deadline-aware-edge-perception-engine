@@ -22,9 +22,17 @@ struct Detection {
     float y2;
 };
 
+enum class InferenceBackend { cpu, cuda };
+
+struct InferenceOptions {
+    InferenceBackend backend = InferenceBackend::cpu;
+    std::string profile_prefix;
+};
+
 class NanoDet {
 public:
-    explicit NanoDet(const char* model);
+    explicit NanoDet(const char* model, const InferenceOptions& inference = {});
+    void finish_profiling();
     std::vector<Detection> detect(const AVFrame& frame);
 
 private:
@@ -44,6 +52,7 @@ private:
         void operator()(SwsContext* value) const { sws_freeContext(value); }
     };
 
+    bool profiling_ = false;
     Ort::Env env_{ORT_LOGGING_LEVEL_ERROR, "edge_perception"};
     Ort::Session session_{nullptr};
     Ort::AllocatorWithDefaultOptions allocator_;

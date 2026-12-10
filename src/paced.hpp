@@ -2,4 +2,6 @@
 
 #include <span>
 
-int run_paced(std::span<char*> arguments);
+struct InferenceOptions;
+
+int run_paced(std::span<char*> arguments, const InferenceOptions& inference);
