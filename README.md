@@ -1,8 +1,16 @@
 # Deadline-Aware Edge Perception Engine
 
-A C++20 runtime for testing how camera perception behaves when frames arrive faster than inference can finish. Give it a local video, a target frame rate, and a deadline to see how three scheduling policies behave on your machine. It decodes with FFmpeg and runs the built-in NanoDet detector with ONNX Runtime.
+A C++20 edge-perception runtime for recorded video. Run your own clip through the built-in NanoDet detector, set an FPS and a deadline, and compare three frame schedulers in a local report. The engine uses FFmpeg for decoding and ONNX Runtime for inference.
 
-[Interactive replay](https://deadline-aware-perception-replay.vercel.app/) · [Quickstart](#quickstart) · [Mac CPU benchmark](docs/benchmarks/mac-cpu.md) · [Colab CPU vs. CUDA](docs/benchmarks/colab-t4.md) · [Architecture](PROJECT_DETAILS.md#architecture) · [Project plan](PROJECT_PLAN.md)
+[Quickstart](#quickstart) · [Interactive replay](https://deadline-aware-perception-replay.vercel.app/) · [Project report](docs/project-report.md) · [Architecture](PROJECT_DETAILS.md#architecture)
+
+## Release scope
+
+- **Local workflow.** Run all three policies in one command on Apple Silicon and get HTML and JSON reports, per-frame CSV traces, and logs. Verified from a clean clone with a separate MP4.
+- **Remote workflow.** Upload a recorded clip over SSH, run CPU inference on Ubuntu 24.04 ARM64, and retrieve the same report. Verified end to end on an ARM64 Linux container.
+- **Reproducible experiments.** Compare schedulers across six workloads on Apple M3 and compare CPU and CUDA on the same Colab T4 VM. Published captures include raw traces and test conditions.
+
+**Future work.** Validate the recorded-clip workflow on a physical Raspberry Pi 5, then add live camera capture. The current release measures observed soft deadlines on recorded input.
 
 | Scheduler | Behavior under load |
 | --- | --- |
@@ -33,9 +41,9 @@ python3 run_perception.py "/path/to/your video.mp4" --fps 30 --deadline-ms 70
 
 The first run downloads and verifies the built-in NanoDet weights. Open the printed report URL in your browser. The report and three raw traces are saved to a new directory under `build/reports/`. By default the command evaluates up to 300 frames per policy. Use `--frames`, `--capacity`, or `--output` to change the limit, waiting slots, or destination. Every policy runs once. The input video stays on your machine.
 
-See the [local video plan](docs/local-video-plan.md) for supported scope and upcoming phases.
+See the [local video plan](docs/local-video-plan.md) for implementation details.
 
-## Run on a Linux edge device
+## Run a recorded clip over SSH
 
 The recorded-video workflow targets Ubuntu 24.04 ARM64 with CPU inference.
 Set up SSH access and verify the device's host key. On the device, install the
