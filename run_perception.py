@@ -167,14 +167,18 @@ def bounded(upper):
     return parse
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("video", type=Path, help="Local video file")
+def add_run_arguments(parser):
     parser.add_argument("--fps", type=bounded(1000), default=30, help="Target arrival rate (default: 30)")
     parser.add_argument("--deadline-ms", type=bounded(60_000), default=100,
                         help="Per-frame deadline in milliseconds (default: 100)")
     parser.add_argument("--capacity", type=bounded(1024), default=4, help="Waiting slots (default: 4)")
     parser.add_argument("--frames", type=bounded(100_000), default=300, help="Frame limit (default: 300)")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("video", type=Path, help="Local video file")
+    add_run_arguments(parser)
     parser.add_argument("--engine", type=Path, default=ROOT / "build/edge_perception", help="Native engine path")
     parser.add_argument("--output", type=Path, help="New report directory (default: timestamped under build/reports)")
     args = parser.parse_args()

@@ -35,6 +35,34 @@ The first run downloads and verifies the built-in NanoDet weights. Open the prin
 
 See the [local video plan](docs/local-video-plan.md) for supported scope and upcoming phases.
 
+## Run on a Linux edge device
+
+The recorded-video workflow targets Ubuntu 24.04 ARM64 with CPU inference.
+Set up SSH access and verify the device's host key. On the device, install the
+dependencies and build from the same repository revision as your workstation.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y build-essential cmake curl ca-certificates python3 \
+  libavformat-dev libavcodec-dev libavutil-dev libswscale-dev
+bash scripts/setup-local.sh
+```
+
+From your workstation, replace `robot` with your SSH alias or `user@hostname`.
+The target needs network access to fetch the detector on its first run.
+
+```bash
+python3 run_on_device.py robot "/path/to/my clip.mp4" \
+  --remote-repo deadline-aware-edge-perception-engine \
+  --fps 30 --deadline-ms 100 --frames 300 --output build/reports/robot-run
+```
+
+Open `build/reports/robot-run/report.html` locally. The output also contains
+the JSON report, frame traces, and logs. The uploaded clip and generated report
+remain under the SSH user's `.cache/deadline-perception/runs/` directory. Each
+run prints its exact path so you can recover the report or remove the files
+afterward. See the [on-device plan](docs/on-device-plan.md).
+
 ### Run one policy directly
 
 Follow the [Apple Silicon setup](docs/setup.md) to build the CLI and verify the pinned model, video and runtime downloads. Then run a 60-frame paced replay:
