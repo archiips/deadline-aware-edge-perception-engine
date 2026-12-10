@@ -49,10 +49,13 @@ The release is complete when a reviewer can run a recorded workload, reproduce t
 ## Phase 5 · Release and portfolio
 
 - [ ] Publish build and run instructions, the benchmark report, raw evidence or retrieval instructions, and the original and detailed architecture diagrams.
-- [ ] Record a short real replay demonstration showing what changes during overload under FIFO and one alternative.
-- [ ] Review the release against its acceptance criteria, rerun the CPU instructions from a clean build, and write résumé bullets supported by measured results.
+- [x] Render and verify a short trace replay demonstrating overload under FIFO and deadline-aware scheduling.
+- [x] Review the release candidate and rerun the CPU instructions from a clean build.
+- [ ] Write résumé bullets after release review.
 
 **Exit evidence.** A reviewer can run the sample, reproduce the summaries and identify the workload and machine behind every performance claim.
+
+**Review snapshot (December 10, 2026).** The README and [17-second demo](docs/demo/fifo-vs-deadline.mp4) are ready for review. Clean Release build and 22 CTest cases passed. Publication is pending.
 
 ## Deferred experiments
 

@@ -10,6 +10,12 @@ A C++20 runtime for testing how camera perception behaves when frames arrive fas
 | Latest-frame-first | Favors the newest buffered frame and drops older frames it supersedes. |
 | Deadline-aware | Uses a calibrated service estimate to skip frames unlikely to finish on time. |
 
+## See the overload demo
+
+[![FIFO and deadline-aware replay panels show queue depth and on-time, late, dropped, and source-missed frames.](docs/demo/overload-poster.png)](docs/demo/fifo-vs-deadline.mp4)
+
+[Watch the 17-second demo](docs/demo/fifo-vs-deadline.mp4). It plays two measured Mac runs against a shared, slowed clock. Both offer 84 traffic frames at 92 FPS with a 70 ms deadline and four waiting slots.
+
 ## What changes under load
 
 ![Median on-time results per second across below-capacity, near-capacity and overload runs. Whiskers show the range of three Mac CPU trials.](docs/benchmarks/steady-throughput.png)
@@ -41,4 +47,4 @@ python3 benchmarks/benchmark.py run \
 
 Choose a new output directory for each capture. The runner calibrates the arrival rates on the current host, rotates execution order, and validates each trial against the offered schedule. To regenerate the metrics from existing raw traces, run `python3 benchmarks/benchmark.py reduce build/benchmark-run`.
 
-The project also includes a [same-runtime Colab T4 comparison](docs/benchmarks/colab-t4.md). It measures observed soft deadlines on recorded workloads.
+On the same Colab T4 VM, switching from CPU to CUDA reduced median per-frame processing from **40.71 ms to 8.17 ms**. See the [paired report and raw capture](docs/benchmarks/colab-t4.md) for placement, parity, and total pipeline timing. These experiments measure observed soft deadlines on recorded workloads.
