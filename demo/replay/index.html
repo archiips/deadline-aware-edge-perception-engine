@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Perception Replay · Deadline-Aware Edge Perception</title>
+  <link rel="stylesheet" href="replay.css">
+  <script type="module" src="replay.js"></script>
+</head>
+<body>
+  <header class="top"><a href="./">Perception Replay</a><a href="https://github.com/archiips/deadline-aware-edge-perception-engine/blob/main/docs/benchmarks/mac-cpu.md">Benchmark report</a></header>
+  <main>
+    <div class="intro">
+      <h1>What gets through<br>when frames pile up?</h1>
+      <p>Two scheduler runs, one traffic clip. Follow each frame from its scheduled arrival to a result or a drop.</p>
+    </div>
+    <section class="workbench" aria-label="Scheduler replay">
+      <div class="camera">
+        <div class="footage" id="footage" role="img" aria-label="Recorded Munich traffic"></div>
+        <div class="camera-note"><span>Shared camera input</span><output id="frame-caption">Frame 1 / 84</output></div>
+      </div>
+      <div class="scheduler-view">
+        <div class="run-details"><span>92 FPS offered</span><span>70 ms deadline</span><span>4 waiting slots</span></div>
+        <section class="lane fifo" id="fifo" aria-label="FIFO">
+          <h2>FIFO <span>Oldest frame first</span></h2>
+        </section>
+        <section class="lane deadline" id="deadline" aria-label="Deadline-aware">
+          <h2>Deadline-aware <span>Estimates time left</span></h2>
+        </section>
+      </div>
+      <div class="transport">
+        <button id="play" type="button" disabled>Play</button>
+        <div class="scrub"><label for="scrubber">Recorded timeline <output id="time">0 ms</output></label>
+          <input id="scrubber" type="range" min="0" max="1000" value="0" step="1" disabled>
+          <div class="ends"><span>Arrival</span><span>Queue drained</span></div>
+        </div>
+        <label class="speed">Speed
+          <select id="speed" aria-label="Playback speed">
+            <option value=".1">0.1×</option><option value=".25">0.25×</option><option value="1">1×</option>
+          </select>
+        </label>
+      </div>
+      <p id="error" role="alert" hidden></p>
+    </section>
+    <section class="inspector" aria-labelledby="inspect-title">
+      <div class="inspect-head"><div><h2 id="inspect-title">Inspect a frame</h2>
+        <p>Recorded outcomes for the selected input frame.</p></div>
+        <label>Frame <select id="frame-picker" disabled aria-label="Inspect frame"></select></label>
+      </div>
+      <div class="records" id="records"></div>
+    </section>
+    <footer>Recorded Mac CPU runs · Munich rush-hour footage by Taurus Media Technik, CC0</footer>
+  </main>
+  <template id="lane-template">
+    <div class="queue-line"><span>Waiting queue</span><div class="queue" aria-hidden="true"><i></i><i></i><i></i><i></i></div><output class="queued">0 / 4</output></div>
+    <dl class="counts"><div><dt>On time</dt><dd data-count="on_time">0</dd></div>
+      <div><dt>Late</dt><dd data-count="late">0</dd></div>
+      <div><dt>Dropped</dt><dd data-count="dropped">0</dd></div>
+      <div><dt>Source miss</dt><dd data-count="source_miss">0</dd></div></dl>
+    <p class="latest">Waiting for the first result</p>
+  </template>
+</body>
+</html>
