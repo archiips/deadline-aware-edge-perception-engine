@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "frames": 84,
+  "warmup_frames": 8,
+  "calibration_frames": 80,
+  "repeats": 3,
+  "deadline_ms": 70,
+  "capacity": 4,
+  "load_factors": {"below": 0.60, "near": 1.00, "above": 1.65},
+  "burst": {"start": 24, "count": 36},
+  "sensitivity": {"deadline_ms": 45, "capacity": 1},
+  "model_sha256": "4b82da9944b88577175ee23a459dce2e26e6e4be573def65b1055dc2d9720186",
+  "video_sha256": "bb587147edb58630b0025b1e86cc2bdfe85fc7caf1f2c8f179e4226749963e76"
+}

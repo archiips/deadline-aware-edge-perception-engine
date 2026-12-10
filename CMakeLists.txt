@@ -45,6 +45,9 @@ if(BUILD_TESTING)
         add_test(NAME replay_${scenario} COMMAND replay_test ${scenario})
         set_tests_properties(replay_${scenario} PROPERTIES TIMEOUT 10)
     endforeach()
+    add_test(NAME benchmark_reducer COMMAND "${CMAKE_COMMAND}" -E env
+        "PYTHONPATH=${CMAKE_SOURCE_DIR}/benchmarks" "PYTHONDONTWRITEBYTECODE=1"
+        "${Python3_EXECUTABLE}" "${CMAKE_SOURCE_DIR}/tests/benchmark_test.py")
     add_test(NAME cli_usage COMMAND edge_perception --help)
     if(EXISTS "${SAMPLE_MODEL}" AND EXISTS "${SAMPLE_VIDEO}")
         foreach(policy fifo latest deadline)
