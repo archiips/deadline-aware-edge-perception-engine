@@ -29,10 +29,30 @@ try {
   for (const lane of Object.values(lanes)) lane.append(select("#lane-template").content.cloneNode(true));
   for (const [index] of data.fifo.entries()) picker.add(new Option(String(index + 1), index));
 
+  const shortcuts = [0, 13, 27, 41, 55, 69, 83].map((index) => {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.setAttribute("aria-label", `Jump to frame ${index + 1}`);
+    button.textContent = `Frame ${index + 1}`;
+    button.addEventListener("click", () => jump(index));
+    select("#frame-shortcuts").append(button);
+    return { button, index };
+  });
+
+  function jump(index) {
+    time = data.fifo[index].release;
+    pause();
+    render();
+  }
+
   function inspect(index) {
     if (index === selected) return;
     selected = index;
     picker.value = index;
+    for (const shortcut of shortcuts) {
+      if (shortcut.index === index) shortcut.button.setAttribute("aria-current", "true");
+      else shortcut.button.removeAttribute("aria-current");
+    }
     footage.style.backgroundPosition = `${(index % 12) / 11 * 100}% ${Math.floor(index / 12) / 6 * 100}%`;
     footage.setAttribute("aria-label", `Munich traffic, source frame ${index + 1}`);
     select("#frame-caption").textContent = `Frame ${index + 1} / ${data.fifo.length}`;
@@ -68,6 +88,7 @@ try {
       lane.querySelector(".queued").textContent = `${queued} / 4`;
       lane.querySelectorAll(".queue i").forEach((box, index) => box.classList.toggle("used", index < queued));
       for (const [outcome, count] of Object.entries(counts)) lane.querySelector(`[data-count=${outcome}]`).textContent = count;
+      lane.querySelector(".completion-bar span").style.width = `${counts.on_time / data[key].length * 100}%`;
       lane.querySelector(".latest").textContent = latest
         ? `Latest result: frame ${latest.index + 1}, age ${format(latest.row.terminal - latest.row.release)}`
         : "Waiting for the first result";
@@ -101,11 +122,7 @@ try {
     pause();
     render();
   });
-  picker.addEventListener("change", () => {
-    time = data.fifo[Number(picker.value)].release;
-    pause();
-    render();
-  });
+  picker.addEventListener("change", () => jump(Number(picker.value)));
   render();
   play.disabled = scrubber.disabled = picker.disabled = false;
 } catch (error) {

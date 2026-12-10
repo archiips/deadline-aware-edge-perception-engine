@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Perception Replay · Deadline-Aware Edge Perception</title>
-  <link rel="stylesheet" href="replay.css">
-  <script type="module" src="replay.js"></script>
+  <link rel="stylesheet" href="replay.css?v=2">
+  <script type="module" src="replay.js?v=2"></script>
 </head>
 <body>
   <header class="top"><a href="./">Perception Replay</a><a href="https://github.com/archiips/deadline-aware-edge-perception-engine/blob/main/docs/benchmarks/mac-cpu.md">Benchmark report</a></header>
   <main>
     <div class="intro">
-      <h1>What gets through<br>when frames pile up?</h1>
+      <h1>What gets through when frames pile up?</h1>
       <p>Two scheduler runs, one traffic clip. Follow each frame from its scheduled arrival to a result or a drop.</p>
     </div>
     <section class="workbench" aria-label="Scheduler replay">
@@ -42,6 +42,7 @@
       </div>
       <p id="error" role="alert" hidden></p>
     </section>
+    <nav class="frame-strip" aria-label="Frame shortcuts" id="frame-shortcuts"></nav>
     <section class="inspector" aria-labelledby="inspect-title">
       <div class="inspect-head"><div><h2 id="inspect-title">Inspect a frame</h2>
         <p>Recorded outcomes for the selected input frame.</p></div>
@@ -57,6 +58,7 @@
       <div><dt>Late</dt><dd data-count="late">0</dd></div>
       <div><dt>Dropped</dt><dd data-count="dropped">0</dd></div>
       <div><dt>Source miss</dt><dd data-count="source_miss">0</dd></div></dl>
+    <div class="completion-bar" aria-hidden="true"><span></span></div>
     <p class="latest">Waiting for the first result</p>
   </template>
 </body>

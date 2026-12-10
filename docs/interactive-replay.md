@@ -19,3 +19,7 @@ Open <http://127.0.0.1:8765>. The committed Phase 5 report remains available fro
 ## Review checkpoint
 
 Desktop Chrome played both traces to their reconciled outcomes, scrubbed back to frame 1 with the keyboard, and selected frame 50. The in-app browser at 375 px showed both inspector records without horizontal overflow and kept frame selection working. The preview remains local for review.
+
+## Reference-inspired theme
+
+Use a limestone canvas, ivory panels, near-black controls, sage and clay accents. Use rounded sans-serif typography and restrained borders. Keep the footage and scheduler results alongside one another, followed by the player and a row of frame shortcuts. The shortcuts borrow the compact tile rhythm of the reference and jump to real frames on the timeline. Preserve the recorded comparison, accessible frame picker, and narrow-screen layout. Review the theme in the local preview before deploying.
