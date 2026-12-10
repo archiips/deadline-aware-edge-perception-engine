@@ -28,11 +28,13 @@ The release is complete when a reviewer can run a recorded workload, reproduce t
 
 ## Phase 3 · Reproducible scheduler benchmark
 
-- [ ] Add versioned workloads below, near and above capacity, plus a burst and recovery scenario. Freeze the service estimate per trial and hold the arrival schedule, model and capacities constant across policies.
-- [ ] Save run manifests, frame traces and a reducer for on-time results per second, outcome proportions, completed-frame percentiles, publication gaps and resource use.
-- [ ] Repeat each comparison at least three times with varied order, report spread and include sensitivity to deadline and capacity. Separate incomplete runs, source misses and steady-state results.
+- [x] Add versioned workloads below, near and above capacity, plus a burst and recovery scenario. Freeze the service estimate per trial and hold the arrival schedule, model and capacities constant across policies.
+- [x] Save run manifests, frame traces and a reducer for on-time results per second, outcome proportions, completed-frame percentiles, publication gaps and resource use.
+- [x] Repeat each comparison at least three times with varied order, report spread and include sensitivity to deadline and capacity. Separate incomplete runs, source misses and steady-state results.
 
 **Exit evidence.** A second run can recreate the report from raw traces. The analysis addresses whether deadline-aware dropping beats latest-frame-first and under what conditions.
+
+**Benchmark result (December 10, 2026).** Completed 54 CPU trials across six workloads. Reconciled all 4,536 frame outcomes, including 11 source misses. See the [Mac CPU report and raw capture](docs/benchmarks/mac-cpu.md).
 
 ## Phase 4 · Colab CUDA
 

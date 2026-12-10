@@ -16,3 +16,9 @@ The review changed two details. Treat nominal capacity as an estimate because pr
 1. Test the mixed-rate schedule and preserve the existing CLI. Add warm-up, burst configuration and resource measurement.
 2. Test the reducer using exact synthetic rows, including swapped frame IDs and misclassified deadlines. Add versioned workloads, trial orchestration, provenance and offline re-analysis.
 3. Run the complete benchmark and independently reconcile its CSVs. Review the diff, report the observed spread and provide two README charts. Commit each coherent checkpoint locally.
+
+## Review outcome
+
+The harness completed all 54 trials, and the reducer checked 4,536 frame IDs against the actual offering schedule. The 11 source misses are shown separately in the [Mac CPU report](benchmarks/mac-cpu.md). The overload advantage for deadline-aware over latest was 2.2 on-time results/s by median, alongside a substantially higher completed-frame p99. The policies tied on median on-time rate when the queue shrank to one slot. Keep the conclusion scoped to the capture.
+
+The included capture archive can be reduced without the model, video, or C++ executable. The report includes the sample counts, measured variation, resource peaks and known limitations. The native CPU-to-CUDA comparison remains Phase 4.

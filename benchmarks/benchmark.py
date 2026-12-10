@@ -169,7 +169,8 @@ def environment(executable):
         "cpu": capture("sysctl", "-n", "machdep.cpu.brand_string") or platform.processor() or platform.machine(),
         "logical_cores": os.cpu_count(),
         "system": platform.system(),
-        "system_release": platform.mac_ver()[0] if sys.platform == "darwin" else platform.release(),
+        "system_release": (capture("sw_vers", "-productVersion") or platform.mac_ver()[0])
+        if sys.platform == "darwin" else platform.release(),
         "architecture": platform.machine(),
         "linked_libraries": libraries,
         "source_revision": capture("git", "rev-parse", "HEAD"),
